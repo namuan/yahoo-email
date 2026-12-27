@@ -1,0 +1,79 @@
+# Copy this file to rules.toml and edit the lists for your own mailbox:
+#   cp rules.example.toml rules.toml
+# rules.toml is gitignored - it is your personal configuration.
+# The app falls back to this example file when rules.toml is absent.
+# Matching is substring, case-insensitive, against sender address + subject.
+# Category precedence (first match wins) is implemented in app.py:
+#   Spam -> Bulk allowlist -> Bulk -> Security -> Action -> Automated alerts
+#   -> Receipts -> Kept senders -> Marketing -> Personal -> Unclassified.
+
+[spam]
+addresses = [
+  "spam@example.com",
+]
+domains = [
+  "example-spam.com",
+]
+
+[bulk]
+allowlist_domains = [
+  "newsletter-you-want-to-keep.example.com",
+]
+
+[security]
+phrases = [
+  "verification code",
+  "login code",
+  "sign-in",
+  "app password",
+  "verify your email",
+]
+
+[action]
+phrases = [
+  "complaint",
+  "claim",
+  "urgent",
+  "appointment",
+  "payment is due",
+]
+
+[receipts]
+phrases = [
+  "receipt",
+  "payment",
+  "invoice",
+  "statement",
+  "delivered",
+  "shipped",
+  "tracking",
+]
+senders = [
+  "your-receipt-sender.com",
+]
+
+[kept]
+senders = [
+  "newsletter-you-want-to-keep.example.com",
+]
+
+[marketing]
+senders = [
+  "marketing@",
+  "newsletter@",
+]
+phrases = [
+  "unsubscribe",
+  "sale",
+  "limited time",
+]
+
+[automated]
+tokens = [
+  "noreply",
+  "no-reply",
+  "donotreply",
+  "notification",
+  "mailer",
+  "newsletter",
+]

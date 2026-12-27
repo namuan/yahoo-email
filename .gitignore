@@ -1,0 +1,9 @@
+.env
+rules.toml
+.cache/
+__pycache__/
+*.py[cod]
+*.csv
+.DS_Store
+.venv/
+*.egg-info/
