@@ -18,6 +18,14 @@ Categorisation rules live in `rules.toml` next to `app.py` — your personal sen
 
 Defaults on scan are Inbox + Bulk. Trash is left alone unless you tick it. Double-click a row (or “Peek selected”) to read a body snippet without marking mail read; “Unsubscribe selected” sends the RFC 8058 one-click unsubscribe when the sender offers it.
 
+## Tests
+
+The staged-cleanup regression tests use real Qt widgets in offscreen mode and synthetic records; no Yahoo credentials or network mail access are required.
+
+```bash
+QT_QPA_PLATFORM=offscreen uv run --with PyQt6 --with pandas --with 'persistent-cache@git+https://github.com/namuan/persistent-cache' python -m unittest discover -s tests -v
+```
+
 ## Credentials
 
 Yahoo does not accept your normal password for IMAP. Create an App Password:
