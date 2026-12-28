@@ -726,7 +726,8 @@ if HAS_QT:
             self.progress.setValue(self.progress.maximum())
             self.status_label.setText(f"Scan complete: {len(self.records)} messages. Review actions, then Apply.")
 
-        def _fill_table(self):
+        def _fill_table(self, reviewed_actions=None):
+            reviewed_actions = reviewed_actions or {}
             self.table.setRowCount(0)
             for row, record in enumerate(self.records):
                 self.table.insertRow(row)
@@ -739,9 +740,10 @@ if HAS_QT:
                     self.table.setItem(row, column, item)
                 combo = QComboBox()
                 combo.addItems(self.ACTIONS)
-                combo.setCurrentText(record.action)
+                combo.setCurrentText(reviewed_actions.get((record.folder, record.uid), record.action))
                 combo.currentTextChanged.connect(lambda _text: self._on_action_changed())
                 self.table.setCellWidget(row, 5, combo)
+            self._apply_filter()
 
         def _row_record_and_action(self, row):
             record = self.records[row]
@@ -937,8 +939,16 @@ if HAS_QT:
         def _on_apply_finished(self, results):
             succeeded = {(folder, uid) for folder, uid, _dest, ok in results if ok}
             failed = [(folder, uid, dest) for folder, uid, dest, ok in results if not ok]
+            # Snapshot every reviewed action, including hidden rows and failed moves,
+            # before rebuilding the widgets. Keep the original rule suggestions intact.
+            reviewed_actions = {}
+            for row in range(len(self.records)):
+                record, action = self._row_record_and_action(row)
+                key = (record.folder, record.uid)
+                if key not in succeeded:
+                    reviewed_actions[key] = action
             self.records = [record for record in self.records if (record.folder, record.uid) not in succeeded]
-            self._fill_table()
+            self._fill_table(reviewed_actions)
             self._refresh_summary()
             self.scan_button.setEnabled(True)
             self.apply_button.setEnabled(bool(self.records))
